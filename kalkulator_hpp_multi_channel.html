@@ -1,0 +1,2827 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator HPP, Margin & Harga Jual Multi-Channel</title>
+  <style>
+    /* =====================================================================
+       DESIGN SYSTEM & VARIABLES
+       Palet modern SaaS: Slate/Navy, White, Indigo, Emerald, Amber, Rose
+       ===================================================================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-sidebar: #0f172a;
+      --bg-sidebar-hover: #1e293b;
+      --bg-sidebar-active: #4f46e5;
+
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-inverse: #ffffff;
+
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+
+      --safe: #059669;
+      --safe-bg: #ecfdf5;
+      --safe-border: #a7f3d0;
+
+      --thin: #d97706;
+      --thin-bg: #fffbeb;
+      --thin-border: #fde68a;
+
+      --loss: #e11d48;
+      --loss-bg: #fff1f2;
+      --loss-border: #fecdd3;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.9375rem;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       AUTH VIEW (LOGIN / REGISTER)
+       ===================================================================== */
+    .auth-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(5, 150, 105, 0.10), transparent 45%),
+        var(--bg-app);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 2rem;
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin: 0.1rem 0 0;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-app);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1.25rem;
+      gap: 4px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      padding: 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .auth-tab.active {
+      background: var(--bg-surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-note {
+      margin-top: 1rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    /* =====================================================================
+       FORM ELEMENTS & BUTTONS
+       ===================================================================== */
+    .form-group {
+      margin-bottom: 0.95rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+      display: block;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.625rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .form-control[readonly], .form-control:disabled {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .input-prefix-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input-prefix-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .input-addon {
+      padding: 0 0.65rem;
+      display: flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-right: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .input-addon.suffix {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    .input-prefix-wrap input {
+      border: none;
+      outline: none;
+      padding: 0.625rem 0.75rem;
+      width: 100%;
+      background: transparent;
+      color: var(--text-main);
+      min-width: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.625rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 0.42rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-danger {
+      background: var(--loss);
+      color: #fff;
+    }
+    .btn-danger:hover {
+      background: #be123c;
+    }
+
+    .btn-danger-outline {
+      background: var(--bg-surface);
+      color: var(--loss);
+      border-color: var(--loss-border);
+    }
+    .btn-danger-outline:hover {
+      background: var(--loss-bg);
+    }
+
+    .alert-box {
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      border: 1px solid transparent;
+    }
+
+    .alert-error {
+      background: var(--loss-bg);
+      color: #9f1239;
+      border-color: var(--loss-border);
+    }
+
+    .alert-success {
+      background: var(--safe-bg);
+      color: #065f46;
+      border-color: var(--safe-border);
+    }
+
+    .alert-warning {
+      background: var(--thin-bg);
+      color: #92400e;
+      border-color: var(--thin-border);
+    }
+
+    /* =====================================================================
+       APP SHELL (SIDEBAR + MAIN)
+       ===================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transition: transform 0.22s ease;
+    }
+
+    .sidebar-header {
+      padding: 1.25rem 1.25rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .sidebar-brand .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+    }
+
+    .sidebar-brand-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .sidebar-brand-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    .sidebar-nav {
+      padding: 1rem 0.75rem;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.68rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-sidebar-hover);
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: var(--bg-sidebar-active);
+      color: #fff;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      padding: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #334155;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-meta {
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-email {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-logout {
+      width: 100%;
+      background: rgba(225, 29, 72, 0.14);
+      color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.28);
+    }
+    .btn-logout:hover {
+      background: rgba(225, 29, 72, 0.26);
+      color: #fff;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 35;
+    }
+
+    .main-area {
+      flex: 1;
+      margin-left: 260px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .page-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .content-container {
+      padding: 1.5rem;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* =====================================================================
+       CARDS, GRIDS, KPI, CHARTS
+       ===================================================================== */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    .card-subtitle {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin: 0.15rem 0 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.2rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0.35rem 0 0.25rem;
+      line-height: 1.2;
+    }
+
+    .kpi-meta {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-safe {
+      background: var(--safe-bg);
+      color: var(--safe);
+      border-color: var(--safe-border);
+    }
+
+    .badge-thin {
+      background: var(--thin-bg);
+      color: var(--thin);
+      border-color: var(--thin-border);
+    }
+
+    .badge-loss {
+      background: var(--loss-bg);
+      color: var(--loss);
+      border-color: var(--loss-border);
+    }
+
+    .badge-neutral {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    /* =====================================================================
+       DASHBOARD CHARTS (PURE SVG / CSS)
+       ===================================================================== */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .status-bar-track {
+      height: 14px;
+      width: 100%;
+      background: var(--bg-app);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin: 0.85rem 0 1rem;
+    }
+
+    .status-bar-seg {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .bar-chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .bar-chart-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 56px;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    .bar-chart-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--bg-app);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .bar-chart-val {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================================
+       CALCULATOR LAYOUT
+       ===================================================================== */
+    .calc-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .section-divider {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin: 1.25rem 0 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-divider:first-child {
+      margin-top: 0;
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .preset-btn {
+      padding: 0.42rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .preset-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      background: var(--bg-app);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.95rem;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 0.55rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--bg-surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .result-sticky {
+      position: sticky;
+      top: 84px;
+    }
+
+    .result-hero {
+      padding: 1.15rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-sidebar);
+      color: #fff;
+      margin-bottom: 1rem;
+    }
+
+    .result-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .result-hero-label {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .result-hero-price {
+      font-size: 1.95rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 0.15rem 0 0.35rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-hero-sub {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      padding: 0.42rem 0;
+      border-bottom: 1px dashed var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .breakdown-row.total {
+      border-top: 2px solid var(--border);
+      border-bottom: none;
+      padding-top: 0.65rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .breakdown-label {
+      color: var(--text-secondary);
+    }
+
+    .breakdown-row.total .breakdown-label {
+      color: var(--text-main);
+    }
+
+    .calc-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .calc-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+    }
+
+    /* =====================================================================
+       TABLE & TOOLBAR
+       ===================================================================== */
+    .toolbar {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .toolbar-search {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: var(--bg-surface);
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      text-align: left;
+      padding: 0.72rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.72rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-subtle);
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state p {
+      margin: 0.4rem 0 1rem;
+      font-size: 0.9rem;
+    }
+
+    /* =====================================================================
+       MODAL & TOAST
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 1.5rem;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+    }
+
+    .modal-body {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+
+    .toast-container {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 340px;
+    }
+
+    .toast {
+      background: var(--bg-sidebar);
+      color: #fff;
+      padding: 0.72rem 1rem;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-left: 4px solid var(--primary);
+    }
+
+    .toast.success { border-left-color: #10b981; }
+    .toast.error { border-left-color: #f43f5e; }
+    .toast.warning { border-left-color: #f59e0b; }
+
+    /* =====================================================================
+       RESPONSIVE
+       ===================================================================== */
+    @media (max-width: 1080px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .calc-layout,
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .result-sticky {
+        position: static;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-backdrop.open {
+        display: block;
+      }
+      .main-area {
+        margin-left: 0;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .content-container {
+        padding: 1rem;
+      }
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .bar-chart-row {
+        grid-template-columns: 110px 1fr 48px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .calc-actions-row {
+        grid-template-columns: 1fr;
+      }
+      .auth-card {
+        padding: 1.4rem;
+      }
+    }
+
+    /* =====================================================================
+       PRINT STYLES (@media print)
+       ===================================================================== */
+    @media print {
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .sidebar, .topbar, .sidebar-backdrop, .no-print, .toast-container, .modal-backdrop {
+        display: none !important;
+      }
+      .main-area {
+        margin-left: 0 !important;
+      }
+      .content-container {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+      .calc-layout {
+        grid-template-columns: 1fr 1fr !important;
+      }
+      .result-hero {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .result-hero-label, .result-hero-sub {
+        color: #334155 !important;
+      }
+      .print-only-header {
+        display: block !important;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #0f172a;
+      }
+    }
+
+    .print-only-header {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       AUTHENTICATION VIEW (LOGIN & REGISTER) - TANPA AKUN DEMO
+       =================================================================== -->
+  <section id="auth-view" class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="11" x2="10" y2="11"></line>
+            <line x1="14" y1="11" x2="16" y2="11"></line>
+            <line x1="8" y1="15" x2="10" y2="15"></line>
+            <line x1="14" y1="15" x2="16" y2="15"></line>
+            <line x1="8" y1="19" x2="16" y2="19"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Kalkulator HPP Pro</h1>
+          <p class="brand-sub">Margin &amp; Harga Jual Multi-Channel</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login" id="tab-login-btn">Masuk</button>
+        <button type="button" class="auth-tab" data-auth-tab="register" id="tab-register-btn">Daftar Akun</button>
+      </div>
+
+      <div id="auth-alert" class="alert-box alert-error hidden" role="alert"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-identifier">Email atau Username</label>
+          <input type="text" id="login-identifier" class="form-control" placeholder="contoh: toko@email.com" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <input type="password" id="login-password" class="form-control" placeholder="Masukkan password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Masuk ke Dashboard</button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="register-form" class="hidden" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="reg-business">Nama Bisnis / Pengguna</label>
+          <input type="text" id="reg-business" class="form-control" placeholder="contoh: Berkah Jaya Store" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-identifier">Email atau Username</label>
+          <input type="text" id="reg-identifier" class="form-control" placeholder="Unik, tanpa spasi berlebih" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <input type="password" id="reg-password" class="form-control" placeholder="Minimal 4 karakter" autocomplete="new-password" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-confirm">Konfirmasi Password</label>
+          <input type="password" id="reg-confirm" class="form-control" placeholder="Ulangi password" autocomplete="new-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Buat Akun Baru</button>
+      </form>
+
+      <div class="auth-note">
+        <strong>Penyimpanan Lokal Aman:</strong> Aplikasi ini tidak menggunakan akun demo. Silakan daftar akun baru. Seluruh akun dan data produk tersimpan terpisah per pengguna di browser Anda (<code>LocalStorage</code>).
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       MAIN APPLICATION SHELL
+       =================================================================== -->
+  <div id="app-view" class="app-shell hidden">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+              <line x1="8" y1="6" x2="16" y2="6"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+              <line x1="8" y1="16" x2="12" y2="16"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="sidebar-brand-name">Kalkulator HPP</div>
+            <div class="sidebar-brand-sub">Multi-Channel Suite</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navigasi Utama">
+        <button type="button" class="nav-item active" data-page="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          Dashboard
+        </button>
+        <button type="button" class="nav-item" data-page="calculator">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+            <line x1="8" y1="6" x2="16" y2="6"></line>
+            <line x1="8" y1="10" x2="10" y2="10"></line>
+            <line x1="14" y1="10" x2="16" y2="10"></line>
+            <line x1="8" y1="14" x2="10" y2="14"></line>
+            <line x1="14" y1="14" x2="16" y2="14"></line>
+            <line x1="8" y1="18" x2="16" y2="18"></line>
+          </svg>
+          Kalkulator HPP
+        </button>
+        <button type="button" class="nav-item" data-page="products">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          Data Produk
+          <span class="nav-badge" id="sidebar-product-count">0</span>
+        </button>
+        <button type="button" class="nav-item" data-page="settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          Pengaturan Akun
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="user-avatar">U</div>
+          <div class="user-meta">
+            <div class="user-name" id="sidebar-user-name">Pengguna</div>
+            <div class="user-email" id="sidebar-user-email">-</div>
+          </div>
+        </div>
+        <button type="button" id="logout-btn" class="btn btn-sm btn-logout">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          Keluar (Logout)
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Buka Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <h2 id="topbar-title" class="page-title">Dashboard</h2>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="topbar-export-csv">Ekspor CSV</button>
+          <button type="button" class="btn btn-primary btn-sm" id="topbar-new-calc">+ Hitung Produk Baru</button>
+        </div>
+      </header>
+
+      <main class="content-container">
+        <div class="print-only-header">
+          <h2 style="margin:0;">Laporan Kalkulasi HPP &amp; Harga Jual</h2>
+          <div id="print-meta" style="font-size:0.85rem;color:#475569;margin-top:0.2rem;"></div>
+        </div>
+
+        <!-- ===============================================================
+             PAGE 1: DASHBOARD
+             =============================================================== -->
+        <section id="page-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Produk</div>
+              <div class="kpi-value" id="kpi-total">0</div>
+              <div class="kpi-meta">Tersimpan pada akun ini</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Rata-rata HPP</div>
+              <div class="kpi-value" id="kpi-avg-hpp">Rp 0</div>
+              <div class="kpi-meta">Biaya pokok per unit</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Rata-rata Margin</div>
+              <div class="kpi-value" id="kpi-avg-margin">0%</div>
+              <div class="kpi-meta">Laba bersih aktual</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Status Kesehatan</div>
+              <div class="kpi-value" id="kpi-safe-count">0 Aman</div>
+              <div class="kpi-meta">
+                <span style="color:var(--thin);" id="kpi-thin-count">0 Tipis</span>
+                <span>&middot;</span>
+                <span style="color:var(--loss);" id="kpi-loss-count">0 Rugi</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Distribusi Status Profitabilitas</h3>
+                  <p class="card-subtitle">Aman (&ge; 15%), Tipis (0% &ndash; 14.9%), Rugi (&lt; 0%)</p>
+                </div>
+              </div>
+              <div id="status-chart-container">
+                <div class="status-bar-track">
+                  <div id="bar-seg-safe" class="status-bar-seg" style="width:0%;background:var(--safe);"></div>
+                  <div id="bar-seg-thin" class="status-bar-seg" style="width:0%;background:var(--thin);"></div>
+                  <div id="bar-seg-loss" class="status-bar-seg" style="width:0%;background:var(--loss);"></div>
+                </div>
+                <div class="chart-legend" id="status-chart-legend"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Perbandingan Margin Produk</h3>
+                  <p class="card-subtitle">5 produk dengan pembaruan terakhir</p>
+                </div>
+              </div>
+              <div id="margin-bar-chart" class="bar-chart-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">5 Produk Terbaru</h3>
+                <p class="card-subtitle">Akses cepat untuk mengubah atau menghapus kalkulasi</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="dash-view-all-btn">Lihat Semua Produk</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produk</th>
+                    <th>Kanal</th>
+                    <th class="text-right">Total HPP</th>
+                    <th class="text-right">Harga Jual</th>
+                    <th class="text-right">Margin</th>
+                    <th>Status</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-products-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 2: KALKULATOR HPP
+             =============================================================== -->
+        <section id="page-calculator" class="hidden">
+          <div id="edit-mode-banner" class="alert-box alert-warning hidden no-print" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+            <span><strong>Mode Edit Produk:</strong> Anda sedang mengubah data <span id="edit-mode-name"></span>.</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="cancel-edit-btn">Batal Edit</button>
+          </div>
+
+          <div class="calc-layout">
+            <!-- FORM INPUT -->
+            <div class="card">
+              <form id="calc-form" novalidate>
+                <div class="section-divider">1. Profil Produk</div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="p-name">Nama Produk *</label>
+                    <input type="text" id="p-name" class="form-control" placeholder="contoh: Kopi Susu Botol 250ml" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="p-sku">SKU / Kode (Opsional)</label>
+                    <input type="text" id="p-sku" class="form-control" placeholder="contoh: KPS-250" />
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="p-category">Kategori</label>
+                    <input type="text" id="p-category" class="form-control" placeholder="contoh: Minuman / Fashion" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="p-unit">Satuan Jual</label>
+                    <input type="text" id="p-unit" class="form-control" value="pcs" placeholder="pcs, box, kg, paket" />
+                  </div>
+                </div>
+
+                <div class="section-divider">2. Komponen HPP (Per Unit)</div>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="c-buy">Harga Beli / Bahan Baku</label>
+                    <div class="input-prefix-wrap">
+                      <span class="input-addon">Rp</span>
+                      <input type="number" id="c-buy" min="0" step="100" value="0" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="c-pack">Biaya Packaging</label>
+                    <div class="input-prefix-wrap">
+                      <span class="input-addon">Rp</span>
+                      <input type="number" id="c-pack" min="0" step="100" value="0" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="c-labor">Biaya Tenaga / Jasa</label>
+                    <div class="input-prefix-wrap">
+                      <span class="input-addon">Rp</span>
+                      <input type="number" id="c-labor" min="0" step="100" value="0" />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="c-fixed">Biaya Tetap Teralokasi</label>
+                    <div class="input-prefix-wrap">
+                      <span class="input-addon">Rp</span>
+                      <input type="number" id="c-fixed" min="0" step="100" value="0" />
+                    </div>
+                    <span class="form-hint">Opsional: listrik/sewa dibagi estimasi unit terjual</span>
+                  </div>
+                </div>
+
+                <div class="section-divider">3. Kanal Penjualan &amp; Biaya Persentase</div>
+                <div class="preset-group" role="group" aria-label="Preset Kanal Penjualan">
+                  <button type="button" class="preset-btn active" data-preset="direct">Langsung / WA</button>
+                  <button type="button" class="preset-btn" data-preset="marketplace">Marketplace Umum</button>
+                  <button type="button" class="preset-btn" data-preset="affiliate">Mode Affiliate</button>
+                  <button type="button" class="preset-btn" data-preset="custom">Kustom</button>
+                </div>
+
+                <div class="grid-3">
+                  <div class="form-group">
+                    <label class="form-label" for="f-admin">Biaya Admin</label>
+                    <div class="input-prefix-wrap">
+                      <input type="number" id="f-admin" min="0" max="99" step="0.1" value="0" />
+                      <span class="input-addon suffix">%</span>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="f-service">Layanan / Free Ongkir</label>
+                    <div class="input-prefix-wrap">
+                      <input type="number" id="f-service" min="0" max="99" step="0.1" value="0" />
+                      <span class="input-addon suffix">%</span>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="f-ads">Biaya Iklan (Ads)</label>
+                    <div class="input-prefix-wrap">
+                      <input type="number" id="f-ads" min="0" max="99" step="0.1" value="0" />
+                      <span class="input-addon suffix">%</span>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="f-affiliate">Komisi Affiliate</label>
+                    <div class="input-prefix-wrap">
+                      <input type="number" id="f-affiliate" min="0" max="99" step="0.1" value="0" />
+                      <span class="input-addon suffix">%</span>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="f-return">Estimasi Retur</label>
+                    <div class="input-prefix-wrap">
+                      <input type="number" id="f-return" min="0" max="99" step="0.1" value="0" />
+                      <span class="input-addon suffix">%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="section-divider">4. Mode Perhitungan Harga</div>
+                <div class="mode-switch">
+                  <button type="button" class="mode-btn active" data-mode="target" id="mode-target-btn">Dari Target Margin</button>
+                  <button type="button" class="mode-btn" data-mode="market" id="mode-market-btn">Dari Harga Jual Pasar</button>
+                </div>
+
+                <div id="mode-target-fields" class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="target-type">Jenis Target Laba Bersih</label>
+                    <select id="target-type" class="form-control">
+                      <option value="percent">Persentase Margin (%)</option>
+                      <option value="nominal">Nominal Laba (Rp)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="target-value" id="target-value-label">Target Margin Bersih (%)</label>
+                    <div class="input-prefix-wrap">
+                      <span class="input-addon hidden" id="target-prefix">Rp</span>
+                      <input type="number" id="target-value" min="0" step="0.5" value="20" />
+                      <span class="input-addon suffix" id="target-suffix">%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="mode-market-fields" class="hidden">
+                  <div class="form-group">
+                    <label class="form-label" for="market-price">Harga Jual Pasar / Kompetitor</label>
+                    <div class="input-prefix-wrap">
+                      <span class="input-addon">Rp</span>
+                      <input type="number" id="market-price" min="0" step="500" value="0" />
+                    </div>
+                  </div>
+                </div>
+
+                <div id="calc-warning" class="alert-box alert-error hidden" role="alert"></div>
+              </form>
+            </div>
+
+            <!-- RINGKASAN REAL-TIME -->
+            <div class="result-sticky">
+              <div class="card">
+                <div class="result-hero">
+                  <div class="result-hero-top">
+                    <span class="result-hero-label" id="res-hero-label">Harga Jual Rekomendasi</span>
+                    <span class="badge badge-neutral" id="res-status-badge">Menunggu Input</span>
+                  </div>
+                  <div class="result-hero-price" id="res-price">Rp 0</div>
+                  <div class="result-hero-sub">
+                    Laba Bersih: <strong id="res-profit">Rp 0</strong> (<span id="res-margin">0%</span>)
+                  </div>
+                </div>
+
+                <div class="breakdown-list">
+                  <div class="breakdown-row">
+                    <span class="breakdown-label">Total HPP per Unit</span>
+                    <strong id="res-hpp">Rp 0</strong>
+                  </div>
+                  <div class="breakdown-row">
+                    <span class="breakdown-label">Total Persentase Biaya Kanal</span>
+                    <strong id="res-fee-pct">0%</strong>
+                  </div>
+                  <div class="breakdown-row">
+                    <span class="breakdown-label">Nominal Biaya Kanal &amp; Iklan</span>
+                    <strong id="res-fee-rp">Rp 0</strong>
+                  </div>
+                  <div class="breakdown-row">
+                    <span class="breakdown-label">Break-Even Price (Titik Impas)</span>
+                    <strong id="res-bep">Rp 0</strong>
+                  </div>
+                  <div class="breakdown-row total">
+                    <span class="breakdown-label">Laba Bersih Aktual</span>
+                    <span id="res-profit-bottom">Rp 0</span>
+                  </div>
+                </div>
+
+                <div class="calc-actions no-print">
+                  <button type="button" class="btn btn-primary btn-block" id="save-product-btn">
+                    Simpan ke Data Produk
+                  </button>
+                  <div class="calc-actions-row">
+                    <button type="button" class="btn btn-secondary" id="reset-calc-btn">Reset Form</button>
+                    <button type="button" class="btn btn-secondary" id="print-calc-btn">Cetak / PDF</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 3: DATA PRODUK & RIWAYAT (CRUD)
+             =============================================================== -->
+        <section id="page-products" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Daftar Produk Tersimpan</h3>
+                <p class="card-subtitle">Kelola, cari, filter, ubah, hapus, dan ekspor data kalkulasi Anda</p>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" id="export-csv-btn">Ekspor CSV</button>
+                <button type="button" class="btn btn-primary btn-sm" id="go-calc-btn">+ Tambah Produk</button>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <input type="text" id="filter-search" class="form-control toolbar-search" placeholder="Cari nama produk atau SKU..." />
+              <select id="filter-channel" class="form-control" style="width:auto;min-width:160px;">
+                <option value="all">Semua Kanal</option>
+                <option value="direct">Langsung / WA</option>
+                <option value="marketplace">Marketplace Umum</option>
+                <option value="affiliate">Mode Affiliate</option>
+                <option value="custom">Kustom</option>
+              </select>
+              <select id="filter-status" class="form-control" style="width:auto;min-width:140px;">
+                <option value="all">Semua Status</option>
+                <option value="safe">Aman</option>
+                <option value="thin">Tipis</option>
+                <option value="loss">Rugi</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produk / SKU</th>
+                    <th>Kanal</th>
+                    <th class="text-right">Total HPP</th>
+                    <th class="text-right">Biaya %</th>
+                    <th class="text-right">Harga Jual</th>
+                    <th class="text-right">Laba Bersih</th>
+                    <th class="text-right">Margin</th>
+                    <th>Status</th>
+                    <th class="text-right no-print">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="products-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 4: PENGATURAN AKUN & BACKUP/RESTORE JSON
+             =============================================================== -->
+        <section id="page-settings" class="hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Profil Akun</h3>
+                  <p class="card-subtitle">Perbarui nama bisnis atau tampilan pengguna Anda</p>
+                </div>
+              </div>
+              <form id="profile-form">
+                <div class="form-group">
+                  <label class="form-label" for="set-business">Nama Bisnis / Pengguna</label>
+                  <input type="text" id="set-business" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="set-identifier">Email / Username</label>
+                  <input type="text" id="set-identifier" class="form-control" readonly />
+                </div>
+                <button type="submit" class="btn btn-primary">Simpan Perubahan Profil</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Backup &amp; Restore Data (JSON)</h3>
+                  <p class="card-subtitle">Cadangkan atau pulihkan seluruh produk akun ini</p>
+                </div>
+              </div>
+              <p style="font-size:0.86rem;color:var(--text-secondary);margin-top:0;">
+                Data produk disimpan secara lokal di browser. Lakukan backup JSON secara berkala agar data tetap aman saat berpindah perangkat atau membersihkan cache.
+              </p>
+              <div style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-top:1rem;">
+                <button type="button" class="btn btn-secondary" id="backup-json-btn">Download Backup JSON</button>
+                <label class="btn btn-primary" style="cursor:pointer;">
+                  Restore dari JSON
+                  <input type="file" id="restore-json-input" accept=".json,application/json" class="hidden" />
+                </label>
+              </div>
+              <hr style="border:none;border-top:1px solid var(--border);margin:1.25rem 0;" />
+              <button type="button" class="btn btn-danger-outline btn-sm" id="clear-all-products-btn">Hapus Semua Produk Akun Ini</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRMATION MODAL -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modal-title">Konfirmasi</h3>
+      <div class="modal-body" id="modal-body">Apakah Anda yakin?</div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modal-cancel-btn">Batal</button>
+        <button type="button" class="btn btn-danger" id="modal-confirm-btn">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =================================================================
+         CONSTANTS & STORAGE KEYS
+         ================================================================= */
+      const STORAGE_USERS_KEY = 'hpp_mc_users_v1';
+      const STORAGE_SESSION_KEY = 'hpp_mc_session_v1';
+      const STORAGE_DATA_PREFIX = 'hpp_mc_products_';
+
+      const CHANNEL_LABELS = {
+        direct: 'Langsung / WA',
+        marketplace: 'Marketplace Umum',
+        affiliate: 'Mode Affiliate',
+        custom: 'Kustom'
+      };
+
+      const CHANNEL_PRESETS = {
+        direct: { admin: 0, service: 0, ads: 0, affiliate: 0, ret: 0 },
+        marketplace: { admin: 6.5, service: 4.5, ads: 5.0, affiliate: 0, ret: 1.0 },
+        affiliate: { admin: 6.5, service: 4.0, ads: 3.0, affiliate: 10.0, ret: 1.0 },
+        custom: null
+      };
+
+      /* =================================================================
+         APPLICATION STATE
+         ================================================================= */
+      const state = {
+        currentUser: null,
+        products: [],
+        editingProductId: null,
+        calcMode: 'target',
+        activePreset: 'direct',
+        pendingConfirmAction: null
+      };
+
+      /* =================================================================
+         SAFE STORAGE & UTILITY HELPERS
+         ================================================================= */
+      function safeGetJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch (err) {
+          console.error('Gagal membaca LocalStorage:', err);
+          return fallback;
+        }
+      }
+
+      function safeSetJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (err) {
+          console.error('Gagal menyimpan LocalStorage:', err);
+          showToast('Penyimpanan browser penuh atau tidak tersedia.', 'error');
+          return false;
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatRupiah(num) {
+        const val = Number.isFinite(num) ? Math.round(num) : 0;
+        const sign = val < 0 ? '-' : '';
+        return sign + 'Rp ' + Math.abs(val).toLocaleString('id-ID');
+      }
+
+      function formatPercent(num) {
+        const val = Number.isFinite(num) ? num : 0;
+        return val.toFixed(1) + '%';
+      }
+
+      function toSafeNumber(val, min = 0) {
+        const n = parseFloat(val);
+        if (!Number.isFinite(n)) return min;
+        return Math.max(min, n);
+      }
+
+      function getStatusInfo(marginPct) {
+        if (marginPct < 0) {
+          return { key: 'loss', label: 'Rugi', badgeClass: 'badge-loss', color: 'var(--loss)' };
+        }
+        if (marginPct < 15) {
+          return { key: 'thin', label: 'Tipis', badgeClass: 'badge-thin', color: 'var(--thin)' };
+        }
+        return { key: 'safe', label: 'Aman', badgeClass: 'badge-safe', color: 'var(--safe)' };
+      }
+
+      function generateId() {
+        return 'prd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      /* Hashing SHA-256 dengan fallback aman untuk protokol file:// */
+      async function hashPassword(password) {
+        const text = 'hpp-salt-v1::' + password;
+        if (window.crypto && window.crypto.subtle) {
+          try {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(text);
+            const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+          } catch (err) {
+            console.warn('Web Crypto fallback dipakai:', err);
+          }
+        }
+        // Fallback hash deterministik sederhana untuk environment tanpa SubtleCrypto
+        let h1 = 0xdeadbeef ^ text.length;
+        let h2 = 0x41c6ce57 ^ text.length;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return 'fb_' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+      }
+
+      /* =================================================================
+         TOAST & MODAL HELPERS
+         ================================================================= */
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'toast ' + type;
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s';
+          setTimeout(() => toast.remove(), 260);
+        }, 3200);
+      }
+
+      function openConfirmModal(title, body, onConfirm) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').textContent = body;
+        state.pendingConfirmAction = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        state.pendingConfirmAction = null;
+      }
+
+      /* =================================================================
+         AUTH LOGIC
+         ================================================================= */
+      function setAuthTab(tab) {
+        const isLogin = tab === 'login';
+        document.getElementById('tab-login-btn').classList.toggle('active', isLogin);
+        document.getElementById('tab-register-btn').classList.toggle('active', !isLogin);
+        document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+        document.getElementById('register-form').classList.toggle('hidden', isLogin);
+        hideAuthAlert();
+      }
+
+      function showAuthAlert(msg, type = 'error') {
+        const box = document.getElementById('auth-alert');
+        box.textContent = msg;
+        box.className = 'alert-box ' + (type === 'success' ? 'alert-success' : 'alert-error');
+        box.classList.remove('hidden');
+      }
+
+      function hideAuthAlert() {
+        document.getElementById('auth-alert').classList.add('hidden');
+      }
+
+      function loadUserProducts() {
+        if (!state.currentUser) {
+          state.products = [];
+          return;
+        }
+        const key = STORAGE_DATA_PREFIX + state.currentUser.id;
+        const data = safeGetJSON(key, []);
+        state.products = Array.isArray(data) ? data : [];
+      }
+
+      function saveUserProducts() {
+        if (!state.currentUser) return false;
+        const key = STORAGE_DATA_PREFIX + state.currentUser.id;
+        return safeSetJSON(key, state.products);
+      }
+
+      function enterApp(user) {
+        state.currentUser = user;
+        loadUserProducts();
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('app-view').classList.remove('hidden');
+
+        const initial = (user.businessName || user.identifier || 'U').trim().charAt(0).toUpperCase();
+        document.getElementById('user-avatar').textContent = initial;
+        document.getElementById('sidebar-user-name').textContent = user.businessName;
+        document.getElementById('sidebar-user-email').textContent = user.identifier;
+        document.getElementById('set-business').value = user.businessName;
+        document.getElementById('set-identifier').value = user.identifier;
+        document.getElementById('print-meta').textContent =
+          'Bisnis: ' + user.businessName + ' | Dicetak: ' + new Date().toLocaleString('id-ID');
+
+        updateAllViews();
+        navigateTo('dashboard');
+      }
+
+      function logout() {
+        state.currentUser = null;
+        state.products = [];
+        state.editingProductId = null;
+        try {
+          localStorage.removeItem(STORAGE_SESSION_KEY);
+        } catch (err) {
+          console.error(err);
+        }
+        document.getElementById('app-view').classList.add('hidden');
+        document.getElementById('auth-view').classList.remove('hidden');
+        document.getElementById('login-form').reset();
+        document.getElementById('register-form').reset();
+        setAuthTab('login');
+        showToast('Anda telah keluar dari sesi.', 'info');
+      }
+
+      /* =================================================================
+         NAVIGATION
+         ================================================================= */
+      const PAGE_TITLES = {
+        dashboard: 'Dashboard',
+        calculator: 'Kalkulator HPP & Harga Jual',
+        products: 'Data Produk & Riwayat',
+        settings: 'Pengaturan Akun'
+      };
+
+      function navigateTo(page) {
+        ['dashboard', 'calculator', 'products', 'settings'].forEach((p) => {
+          document.getElementById('page-' + p).classList.toggle('hidden', p !== page);
+        });
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.page === page);
+        });
+        document.getElementById('topbar-title').textContent = PAGE_TITLES[page] || 'Dashboard';
+
+        // Tutup drawer mobile setelah klik menu
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebar-backdrop').classList.remove('open');
+
+        if (page === 'calculator') {
+          recalculate();
+        }
+        if (page === 'dashboard') {
+          renderDashboard();
+        }
+        if (page === 'products') {
+          renderProductsTable();
+        }
+      }
+
+      /* =================================================================
+         CALCULATOR ENGINE
+         ================================================================= */
+      function readCalcInputs() {
+        return {
+          name: document.getElementById('p-name').value.trim(),
+          sku: document.getElementById('p-sku').value.trim(),
+          category: document.getElementById('p-category').value.trim(),
+          unit: document.getElementById('p-unit').value.trim() || 'pcs',
+          costBuy: toSafeNumber(document.getElementById('c-buy').value, 0),
+          costPack: toSafeNumber(document.getElementById('c-pack').value, 0),
+          costLabor: toSafeNumber(document.getElementById('c-labor').value, 0),
+          costFixed: toSafeNumber(document.getElementById('c-fixed').value, 0),
+          channel: state.activePreset,
+          feeAdmin: toSafeNumber(document.getElementById('f-admin').value, 0),
+          feeService: toSafeNumber(document.getElementById('f-service').value, 0),
+          feeAds: toSafeNumber(document.getElementById('f-ads').value, 0),
+          feeAffiliate: toSafeNumber(document.getElementById('f-affiliate').value, 0),
+          feeReturn: toSafeNumber(document.getElementById('f-return').value, 0),
+          mode: state.calcMode,
+          targetType: document.getElementById('target-type').value,
+          targetValue: toSafeNumber(document.getElementById('target-value').value, 0),
+          marketPrice: toSafeNumber(document.getElementById('market-price').value, 0)
+        };
+      }
+
+      function computeResult(inp) {
+        const totalHpp = inp.costBuy + inp.costPack + inp.costLabor + inp.costFixed;
+        const totalFeePct = inp.feeAdmin + inp.feeService + inp.feeAds + inp.feeAffiliate + inp.feeReturn;
+        const feeRate = totalFeePct / 100;
+
+        if (totalFeePct >= 100) {
+          return {
+            valid: false,
+            error: 'Total persentase biaya kanal (' + totalFeePct.toFixed(1) + '%) tidak boleh >= 100%.'
+          };
+        }
+
+        const bepPrice = totalHpp > 0 ? totalHpp / (1 - feeRate) : 0;
+        let sellingPrice = 0;
+
+        if (inp.mode === 'target') {
+          if (inp.targetType === 'percent') {
+            const combinedPct = totalFeePct + inp.targetValue;
+            if (combinedPct >= 100) {
+              return {
+                valid: false,
+                error: 'Total biaya kanal + target margin (' + combinedPct.toFixed(1) + '%) tidak boleh >= 100%.'
+              };
+            }
+            sellingPrice = totalHpp > 0 ? totalHpp / (1 - combinedPct / 100) : 0;
+          } else {
+            sellingPrice = (totalHpp + inp.targetValue) / (1 - feeRate);
+          }
+        } else {
+          sellingPrice = inp.marketPrice;
+        }
+
+        const feeAmount = sellingPrice * feeRate;
+        const netProfit = sellingPrice - totalHpp - feeAmount;
+        const actualMarginPct = sellingPrice > 0 ? (netProfit / sellingPrice) * 100 : 0;
+        const status = getStatusInfo(actualMarginPct);
+
+        return {
+          valid: true,
+          totalHpp,
+          totalFeePct,
+          feeAmount,
+          sellingPrice,
+          bepPrice,
+          netProfit,
+          actualMarginPct,
+          status
+        };
+      }
+
+      function recalculate() {
+        const inp = readCalcInputs();
+        const res = computeResult(inp);
+        const warningEl = document.getElementById('calc-warning');
+        const heroLabel = document.getElementById('res-hero-label');
+        heroLabel.textContent = inp.mode === 'target' ? 'Harga Jual Rekomendasi' : 'Harga Jual Pasar';
+
+        if (!res.valid) {
+          warningEl.textContent = res.error;
+          warningEl.classList.remove('hidden');
+          document.getElementById('res-price').textContent = '-';
+          document.getElementById('res-profit').textContent = '-';
+          document.getElementById('res-margin').textContent = '-';
+          document.getElementById('res-status-badge').className = 'badge badge-loss';
+          document.getElementById('res-status-badge').textContent = 'Error Input';
+          return null;
+        }
+
+        warningEl.classList.add('hidden');
+        document.getElementById('res-price').textContent = formatRupiah(res.sellingPrice);
+        document.getElementById('res-profit').textContent = formatRupiah(res.netProfit);
+        document.getElementById('res-margin').textContent = formatPercent(res.actualMarginPct);
+        document.getElementById('res-hpp').textContent = formatRupiah(res.totalHpp);
+        document.getElementById('res-fee-pct').textContent = formatPercent(res.totalFeePct);
+        document.getElementById('res-fee-rp').textContent = formatRupiah(res.feeAmount);
+        document.getElementById('res-bep').textContent = formatRupiah(res.bepPrice);
+
+        const profitBottom = document.getElementById('res-profit-bottom');
+        profitBottom.textContent = formatRupiah(res.netProfit);
+        profitBottom.style.color = res.status.color;
+
+        const badge = document.getElementById('res-status-badge');
+        badge.className = 'badge ' + res.status.badgeClass;
+        badge.textContent = res.sellingPrice <= 0 && res.totalHpp <= 0 ? 'Menunggu Input' : res.status.label;
+
+        return { inp, res };
+      }
+
+      function applyPreset(presetKey) {
+        state.activePreset = presetKey;
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.preset === presetKey);
+        });
+        const values = CHANNEL_PRESETS[presetKey];
+        if (values) {
+          document.getElementById('f-admin').value = values.admin;
+          document.getElementById('f-service').value = values.service;
+          document.getElementById('f-ads').value = values.ads;
+          document.getElementById('f-affiliate').value = values.affiliate;
+          document.getElementById('f-return').value = values.ret;
+        }
+        recalculate();
+      }
+
+      function setCalcMode(mode) {
+        state.calcMode = mode;
+        const isTarget = mode === 'target';
+        document.getElementById('mode-target-btn').classList.toggle('active', isTarget);
+        document.getElementById('mode-market-btn').classList.toggle('active', !isTarget);
+        document.getElementById('mode-target-fields').classList.toggle('hidden', !isTarget);
+        document.getElementById('mode-market-fields').classList.toggle('hidden', isTarget);
+        recalculate();
+      }
+
+      function updateTargetInputUI() {
+        const type = document.getElementById('target-type').value;
+        const isPct = type === 'percent';
+        document.getElementById('target-value-label').textContent = isPct
+          ? 'Target Margin Bersih (%)'
+          : 'Target Laba Bersih (Rp)';
+        document.getElementById('target-prefix').classList.toggle('hidden', isPct);
+        document.getElementById('target-suffix').classList.toggle('hidden', !isPct);
+        recalculate();
+      }
+
+      function resetCalculator() {
+        state.editingProductId = null;
+        document.getElementById('calc-form').reset();
+        document.getElementById('p-unit').value = 'pcs';
+        document.getElementById('target-type').value = 'percent';
+        document.getElementById('target-value').value = '20';
+        document.getElementById('edit-mode-banner').classList.add('hidden');
+        document.getElementById('save-product-btn').textContent = 'Simpan ke Data Produk';
+        applyPreset('direct');
+        setCalcMode('target');
+        updateTargetInputUI();
+      }
+
+      function loadProductIntoCalculator(product) {
+        state.editingProductId = product.id;
+        document.getElementById('p-name').value = product.name || '';
+        document.getElementById('p-sku').value = product.sku || '';
+        document.getElementById('p-category').value = product.category || '';
+        document.getElementById('p-unit').value = product.unit || 'pcs';
+        document.getElementById('c-buy').value = product.costBuy || 0;
+        document.getElementById('c-pack').value = product.costPack || 0;
+        document.getElementById('c-labor').value = product.costLabor || 0;
+        document.getElementById('c-fixed').value = product.costFixed || 0;
+
+        state.activePreset = product.channel || 'custom';
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.preset === state.activePreset);
+        });
+        document.getElementById('f-admin').value = product.feeAdmin || 0;
+        document.getElementById('f-service').value = product.feeService || 0;
+        document.getElementById('f-ads').value = product.feeAds || 0;
+        document.getElementById('f-affiliate').value = product.feeAffiliate || 0;
+        document.getElementById('f-return').value = product.feeReturn || 0;
+
+        document.getElementById('target-type').value = product.targetType || 'percent';
+        document.getElementById('target-value').value = product.targetValue ?? 20;
+        document.getElementById('market-price').value = product.marketPrice || product.sellingPrice || 0;
+
+        setCalcMode(product.mode || 'target');
+        updateTargetInputUI();
+
+        document.getElementById('edit-mode-name').textContent = product.name;
+        document.getElementById('edit-mode-banner').classList.remove('hidden');
+        document.getElementById('save-product-btn').textContent = 'Simpan Perubahan (Update)';
+        navigateTo('calculator');
+      }
+
+      /* =================================================================
+         CRUD OPERATIONS
+         ================================================================= */
+      function handleSaveProduct() {
+        const calc = recalculate();
+        if (!calc) {
+          showToast('Perbaiki input yang bermasalah terlebih dahulu.', 'error');
+          return;
+        }
+        const { inp, res } = calc;
+        if (!inp.name) {
+          showToast('Nama produk wajib diisi.', 'error');
+          document.getElementById('p-name').focus();
+          return;
+        }
+        if (res.totalHpp <= 0 && res.sellingPrice <= 0) {
+          showToast('Masukkan minimal komponen HPP atau harga jual.', 'warning');
+          return;
+        }
+
+        const now = new Date().toISOString();
+        const record = {
+          id: state.editingProductId || generateId(),
+          name: inp.name,
+          sku: inp.sku,
+          category: inp.category,
+          unit: inp.unit,
+          costBuy: inp.costBuy,
+          costPack: inp.costPack,
+          costLabor: inp.costLabor,
+          costFixed: inp.costFixed,
+          totalHpp: res.totalHpp,
+          channel: inp.channel,
+          feeAdmin: inp.feeAdmin,
+          feeService: inp.feeService,
+          feeAds: inp.feeAds,
+          feeAffiliate: inp.feeAffiliate,
+          feeReturn: inp.feeReturn,
+          totalFeePct: res.totalFeePct,
+          mode: inp.mode,
+          targetType: inp.targetType,
+          targetValue: inp.targetValue,
+          marketPrice: inp.marketPrice,
+          sellingPrice: res.sellingPrice,
+          feeAmount: res.feeAmount,
+          bepPrice: res.bepPrice,
+          netProfit: res.netProfit,
+          actualMarginPct: res.actualMarginPct,
+          status: res.status.key,
+          updatedAt: now
+        };
+
+        if (state.editingProductId) {
+          const idx = state.products.findIndex((p) => p.id === state.editingProductId);
+          if (idx !== -1) {
+            record.createdAt = state.products[idx].createdAt || now;
+            state.products[idx] = record;
+          }
+          showToast('Data produk berhasil diperbarui.', 'success');
+        } else {
+          record.createdAt = now;
+          state.products.unshift(record);
+          showToast('Produk baru berhasil disimpan.', 'success');
+        }
+
+        saveUserProducts();
+        resetCalculator();
+        updateAllViews();
+        navigateTo('products');
+      }
+
+      function confirmDeleteProduct(id) {
+        const product = state.products.find((p) => p.id === id);
+        if (!product) return;
+        openConfirmModal(
+          'Hapus Produk',
+          'Apakah Anda yakin ingin menghapus "' + product.name + '" dari daftar produk? Tindakan ini tidak dapat dibatalkan.',
+          () => {
+            state.products = state.products.filter((p) => p.id !== id);
+            if (state.editingProductId === id) {
+              resetCalculator();
+            }
+            saveUserProducts();
+            updateAllViews();
+            showToast('Produk berhasil dihapus.', 'success');
+          }
+        );
+      }
+
+      /* =================================================================
+         RENDERING: DASHBOARD & TABLES
+         ================================================================= */
+      function updateAllViews() {
+        document.getElementById('sidebar-product-count').textContent = state.products.length;
+        renderDashboard();
+        renderProductsTable();
+      }
+
+      function renderDashboard() {
+        const total = state.products.length;
+        let sumHpp = 0;
+        let sumMargin = 0;
+        let safeCount = 0;
+        let thinCount = 0;
+        let lossCount = 0;
+
+        state.products.forEach((p) => {
+          sumHpp += Number(p.totalHpp) || 0;
+          sumMargin += Number(p.actualMarginPct) || 0;
+          if (p.status === 'safe') safeCount++;
+          else if (p.status === 'thin') thinCount++;
+          else lossCount++;
+        });
+
+        document.getElementById('kpi-total').textContent = total;
+        document.getElementById('kpi-avg-hpp').textContent = formatRupiah(total ? sumHpp / total : 0);
+        document.getElementById('kpi-avg-margin').textContent = formatPercent(total ? sumMargin / total : 0);
+        document.getElementById('kpi-safe-count').textContent = safeCount + ' Aman';
+        document.getElementById('kpi-thin-count').textContent = thinCount + ' Tipis';
+        document.getElementById('kpi-loss-count').textContent = lossCount + ' Rugi';
+
+        // Status Distribution Bar
+        const safePct = total ? (safeCount / total) * 100 : 0;
+        const thinPct = total ? (thinCount / total) * 100 : 0;
+        const lossPct = total ? (lossCount / total) * 100 : 0;
+        document.getElementById('bar-seg-safe').style.width = safePct + '%';
+        document.getElementById('bar-seg-thin').style.width = thinPct + '%';
+        document.getElementById('bar-seg-loss').style.width = lossPct + '%';
+
+        document.getElementById('status-chart-legend').innerHTML =
+          '<div class="legend-item"><span class="legend-dot" style="background:var(--safe);"></span>Aman: <strong>' + safeCount + '</strong> (' + safePct.toFixed(0) + '%)</div>' +
+          '<div class="legend-item"><span class="legend-dot" style="background:var(--thin);"></span>Tipis: <strong>' + thinCount + '</strong> (' + thinPct.toFixed(0) + '%)</div>' +
+          '<div class="legend-item"><span class="legend-dot" style="background:var(--loss);"></span>Rugi: <strong>' + lossCount + '</strong> (' + lossPct.toFixed(0) + '%)</div>';
+
+        // Margin Comparison Bar Chart (5 terbaru)
+        const latest = state.products.slice(0, 5);
+        const chartEl = document.getElementById('margin-bar-chart');
+        if (latest.length === 0) {
+          chartEl.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem;padding:0.5rem 0;">Belum ada data produk untuk dibandingkan.</div>';
+        } else {
+          const maxAbs = Math.max(25, ...latest.map((p) => Math.abs(p.actualMarginPct || 0)));
+          chartEl.innerHTML = latest.map((p) => {
+            const st = getStatusInfo(p.actualMarginPct || 0);
+            const width = Math.min(100, Math.max(4, (Math.abs(p.actualMarginPct || 0) / maxAbs) * 100));
+            return (
+              '<div class="bar-chart-row">' +
+                '<div class="bar-chart-name" title="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + '</div>' +
+                '<div class="bar-track"><div class="bar-fill" style="width:' + width + '%;background:' + st.color + ';"></div></div>' +
+                '<div class="bar-chart-val" style="color:' + st.color + ';">' + formatPercent(p.actualMarginPct || 0) + '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        // 5 Produk Terbaru Table
+        const recentBody = document.getElementById('recent-products-tbody');
+        if (latest.length === 0) {
+          recentBody.innerHTML =
+            '<tr><td colspan="7"><div class="empty-state">' +
+            '<p>Belum ada produk yang disimpan. Mulai hitung produk pertama Anda.</p>' +
+            '</div></td></tr>';
+          return;
+        }
+        recentBody.innerHTML = latest.map((p) => {
+          const st = getStatusInfo(p.actualMarginPct || 0);
+          return (
+            '<tr>' +
+              '<td><strong>' + escapeHtml(p.name) + '</strong>' + (p.sku ? '<div style="font-size:0.75rem;color:var(--text-muted);">' + escapeHtml(p.sku) + '</div>' : '') + '</td>' +
+              '<td><span class="badge badge-neutral">' + escapeHtml(CHANNEL_LABELS[p.channel] || 'Kustom') + '</span></td>' +
+              '<td class="text-right">' + formatRupiah(p.totalHpp) + '</td>' +
+              '<td class="text-right"><strong>' + formatRupiah(p.sellingPrice) + '</strong></td>' +
+              '<td class="text-right" style="color:' + st.color + ';font-weight:700;">' + formatPercent(p.actualMarginPct) + '</td>' +
+              '<td><span class="badge ' + st.badgeClass + '">' + st.label + '</span></td>' +
+              '<td class="text-right" style="white-space:nowrap;">' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="' + escapeHtml(p.id) + '">Edit</button> ' +
+                '<button type="button" class="btn btn-danger-outline btn-sm" data-action="delete" data-id="' + escapeHtml(p.id) + '">Hapus</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      function getFilteredProducts() {
+        const search = document.getElementById('filter-search').value.trim().toLowerCase();
+        const channel = document.getElementById('filter-channel').value;
+        const status = document.getElementById('filter-status').value;
+
+        return state.products.filter((p) => {
+          const matchSearch = !search ||
+            (p.name || '').toLowerCase().includes(search) ||
+            (p.sku || '').toLowerCase().includes(search);
+          const matchChannel = channel === 'all' || p.channel === channel;
+          const matchStatus = status === 'all' || p.status === status;
+          return matchSearch && matchChannel && matchStatus;
+        });
+      }
+
+      function renderProductsTable() {
+        const filtered = getFilteredProducts();
+        const tbody = document.getElementById('products-tbody');
+
+        if (filtered.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="9"><div class="empty-state">' +
+            '<p>' + (state.products.length === 0 ? 'Belum ada produk tersimpan.' : 'Tidak ada produk yang cocok dengan filter pencarian.') + '</p>' +
+            '</div></td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((p) => {
+          const st = getStatusInfo(p.actualMarginPct || 0);
+          return (
+            '<tr>' +
+              '<td><strong>' + escapeHtml(p.name) + '</strong>' +
+              '<div style="font-size:0.75rem;color:var(--text-muted);">' + escapeHtml(p.sku || '-') + ' &middot; ' + escapeHtml(p.unit || 'pcs') + '</div></td>' +
+              '<td><span class="badge badge-neutral">' + escapeHtml(CHANNEL_LABELS[p.channel] || 'Kustom') + '</span></td>' +
+              '<td class="text-right">' + formatRupiah(p.totalHpp) + '</td>' +
+              '<td class="text-right">' + formatPercent(p.totalFeePct) + '</td>' +
+              '<td class="text-right"><strong>' + formatRupiah(p.sellingPrice) + '</strong></td>' +
+              '<td class="text-right" style="color:' + st.color + ';font-weight:600;">' + formatRupiah(p.netProfit) + '</td>' +
+              '<td class="text-right" style="color:' + st.color + ';font-weight:700;">' + formatPercent(p.actualMarginPct) + '</td>' +
+              '<td><span class="badge ' + st.badgeClass + '">' + st.label + '</span></td>' +
+              '<td class="text-right no-print" style="white-space:nowrap;">' +
+                '<button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="' + escapeHtml(p.id) + '">Edit</button> ' +
+                '<button type="button" class="btn btn-danger-outline btn-sm" data-action="delete" data-id="' + escapeHtml(p.id) + '">Hapus</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      /* =================================================================
+         EXPORT CSV, BACKUP JSON, RESTORE JSON
+         ================================================================= */
+      function csvEscape(val) {
+        const str = String(val ?? '');
+        if (/[",\r\n]/.test(str)) {
+          return '"' + str.replace(/"/g, '""') + '"';
+        }
+        return str;
+      }
+
+      function exportProductsCSV() {
+        const rows = getFilteredProducts();
+        if (rows.length === 0) {
+          showToast('Tidak ada data produk untuk diekspor.', 'warning');
+          return;
+        }
+        const headers = [
+          'Nama Produk', 'SKU', 'Kategori', 'Satuan', 'Kanal',
+          'Harga Beli', 'Biaya Packaging', 'Biaya Tenaga', 'Biaya Tetap', 'Total HPP',
+          'Admin (%)', 'Layanan (%)', 'Iklan (%)', 'Affiliate (%)', 'Retur (%)', 'Total Biaya (%)',
+          'Harga Jual', 'Break-Even Price', 'Laba Bersih (Rp)', 'Margin Bersih (%)', 'Status', 'Diperbarui'
+        ];
+        const lines = [headers.map(csvEscape).join(',')];
+        rows.forEach((p) => {
+          const st = getStatusInfo(p.actualMarginPct || 0);
+          lines.push([
+            p.name, p.sku, p.category, p.unit, CHANNEL_LABELS[p.channel] || 'Kustom',
+            Math.round(p.costBuy || 0), Math.round(p.costPack || 0), Math.round(p.costLabor || 0),
+            Math.round(p.costFixed || 0), Math.round(p.totalHpp || 0),
+            p.feeAdmin || 0, p.feeService || 0, p.feeAds || 0, p.feeAffiliate || 0, p.feeReturn || 0,
+            (p.totalFeePct || 0).toFixed(2),
+            Math.round(p.sellingPrice || 0), Math.round(p.bepPrice || 0), Math.round(p.netProfit || 0),
+            (p.actualMarginPct || 0).toFixed(2), st.label,
+            p.updatedAt ? new Date(p.updatedAt).toLocaleString('id-ID') : ''
+          ].map(csvEscape).join(','));
+        });
+
+        // BOM UTF-8 agar karakter rapi di Microsoft Excel
+        const csvContent = '\uFEFF' + lines.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'data-hpp-produk-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('File CSV berhasil diunduh.', 'success');
+      }
+
+      function backupJSON() {
+        const payload = {
+          app: 'Kalkulator HPP Multi-Channel',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          businessName: state.currentUser ? state.currentUser.businessName : '',
+          products: state.products
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'backup-hpp-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON berhasil diunduh.', 'success');
+      }
+
+      function handleRestoreJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const list = Array.isArray(parsed) ? parsed : parsed.products;
+            if (!Array.isArray(list)) {
+              throw new Error('Format JSON tidak valid.');
+            }
+            openConfirmModal(
+              'Restore Data JSON',
+              'Ditemukan ' + list.length + ' produk. Data produk saat ini akan diganti dengan data backup ini. Lanjutkan?',
+              () => {
+                state.products = list;
+                saveUserProducts();
+                updateAllViews();
+                showToast('Restore JSON berhasil (' + list.length + ' produk).', 'success');
+              }
+            );
+          } catch (err) {
+            showToast('Gagal membaca file JSON: ' + err.message, 'error');
+          } finally {
+            event.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* =================================================================
+         EVENT BINDINGS
+         ================================================================= */
+      function bindEvents() {
+        // Auth tabs
+        document.querySelectorAll('.auth-tab').forEach((btn) => {
+          btn.addEventListener('click', () => setAuthTab(btn.dataset.authTab));
+        });
+
+        // Register Submit
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideAuthAlert();
+          const businessName = document.getElementById('reg-business').value.trim();
+          const identifier = document.getElementById('reg-identifier').value.trim().toLowerCase();
+          const password = document.getElementById('reg-password').value;
+          const confirm = document.getElementById('reg-confirm').value;
+
+          if (!businessName || !identifier || !password || !confirm) {
+            showAuthAlert('Semua kolom pendaftaran wajib diisi.');
+            return;
+          }
+          if (identifier.length < 3) {
+            showAuthAlert('Email atau username minimal 3 karakter.');
+            return;
+          }
+          if (password.length < 4) {
+            showAuthAlert('Password minimal 4 karakter.');
+            return;
+          }
+          if (password !== confirm) {
+            showAuthAlert('Konfirmasi password tidak cocok.');
+            return;
+          }
+
+          const users = safeGetJSON(STORAGE_USERS_KEY, []);
+          const exists = users.some((u) => u.identifier === identifier);
+          if (exists) {
+            showAuthAlert('Email atau username sudah terdaftar. Silakan gunakan yang lain atau Masuk.');
+            return;
+          }
+
+          const passwordHash = await hashPassword(password);
+          const newUser = {
+            id: 'usr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+            businessName,
+            identifier,
+            passwordHash,
+            createdAt: new Date().toISOString()
+          };
+          users.push(newUser);
+          safeSetJSON(STORAGE_USERS_KEY, users);
+          safeSetJSON(STORAGE_SESSION_KEY, { userId: newUser.id });
+          enterApp(newUser);
+          showToast('Akun berhasil dibuat. Selamat datang!', 'success');
+        });
+
+        // Login Submit
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideAuthAlert();
+          const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
+          const password = document.getElementById('login-password').value;
+
+          if (!identifier || !password) {
+            showAuthAlert('Masukkan email/username dan password.');
+            return;
+          }
+
+          const users = safeGetJSON(STORAGE_USERS_KEY, []);
+          const user = users.find((u) => u.identifier === identifier);
+          if (!user) {
+            showAuthAlert('Akun tidak ditemukan. Silakan periksa kembali atau daftar akun baru.');
+            return;
+          }
+
+          const inputHash = await hashPassword(password);
+          if (inputHash !== user.passwordHash) {
+            showAuthAlert('Password yang Anda masukkan salah.');
+            return;
+          }
+
+          safeSetJSON(STORAGE_SESSION_KEY, { userId: user.id });
+          enterApp(user);
+          showToast('Berhasil masuk sebagai ' + user.businessName + '.', 'success');
+        });
+
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', logout);
+
+        // Sidebar navigation
+        document.querySelectorAll('.nav-item').forEach((btn) => {
+          btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+        });
+
+        // Mobile sidebar drawer
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+          sidebar.classList.add('open');
+          backdrop.classList.add('open');
+        });
+        backdrop.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('open');
+        });
+
+        // Topbar & quick buttons
+        document.getElementById('topbar-new-calc').addEventListener('click', () => {
+          resetCalculator();
+          navigateTo('calculator');
+        });
+        document.getElementById('topbar-export-csv').addEventListener('click', exportProductsCSV);
+        document.getElementById('export-csv-btn').addEventListener('click', exportProductsCSV);
+        document.getElementById('go-calc-btn').addEventListener('click', () => {
+          resetCalculator();
+          navigateTo('calculator');
+        });
+        document.getElementById('dash-view-all-btn').addEventListener('click', () => navigateTo('products'));
+
+        // Calculator inputs real-time
+        document.querySelectorAll('#calc-form input, #calc-form select').forEach((el) => {
+          el.addEventListener('input', () => {
+            if (['f-admin', 'f-service', 'f-ads', 'f-affiliate', 'f-return'].includes(el.id)) {
+              state.activePreset = 'custom';
+              document.querySelectorAll('.preset-btn').forEach((b) => {
+                b.classList.toggle('active', b.dataset.preset === 'custom');
+              });
+            }
+            recalculate();
+          });
+        });
+
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+        });
+
+        document.getElementById('mode-target-btn').addEventListener('click', () => setCalcMode('target'));
+        document.getElementById('mode-market-btn').addEventListener('click', () => setCalcMode('market'));
+        document.getElementById('target-type').addEventListener('change', updateTargetInputUI);
+
+        document.getElementById('save-product-btn').addEventListener('click', handleSaveProduct);
+        document.getElementById('reset-calc-btn').addEventListener('click', () => {
+          resetCalculator();
+          showToast('Form kalkulator direset.', 'info');
+        });
+        document.getElementById('cancel-edit-btn').addEventListener('click', () => {
+          resetCalculator();
+          showToast('Mode edit dibatalkan.', 'info');
+        });
+        document.getElementById('print-calc-btn').addEventListener('click', () => window.print());
+
+        // Table filter listeners
+        document.getElementById('filter-search').addEventListener('input', renderProductsTable);
+        document.getElementById('filter-channel').addEventListener('change', renderProductsTable);
+        document.getElementById('filter-status').addEventListener('change', renderProductsTable);
+
+        // Table action delegation (Edit / Delete)
+        ['recent-products-tbody', 'products-tbody'].forEach((tbodyId) => {
+          document.getElementById(tbodyId).addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const id = btn.dataset.id;
+            const action = btn.dataset.action;
+            if (action === 'edit') {
+              const product = state.products.find((p) => p.id === id);
+              if (product) loadProductIntoCalculator(product);
+            } else if (action === 'delete') {
+              confirmDeleteProduct(id);
+            }
+          });
+        });
+
+        // Settings Profile update
+        document.getElementById('profile-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const newName = document.getElementById('set-business').value.trim();
+          if (!newName) {
+            showToast('Nama bisnis tidak boleh kosong.', 'error');
+            return;
+          }
+          const users = safeGetJSON(STORAGE_USERS_KEY, []);
+          const idx = users.findIndex((u) => u.id === state.currentUser.id);
+          if (idx !== -1) {
+            users[idx].businessName = newName;
+            safeSetJSON(STORAGE_USERS_KEY, users);
+            state.currentUser.businessName = newName;
+            document.getElementById('sidebar-user-name').textContent = newName;
+            document.getElementById('user-avatar').textContent = newName.charAt(0).toUpperCase();
+            showToast('Profil akun berhasil diperbarui.', 'success');
+          }
+        });
+
+        // Backup, Restore & Clear all
+        document.getElementById('backup-json-btn').addEventListener('click', backupJSON);
+        document.getElementById('restore-json-input').addEventListener('change', handleRestoreJSON);
+        document.getElementById('clear-all-products-btn').addEventListener('click', () => {
+          if (state.products.length === 0) {
+            showToast('Tidak ada produk untuk dihapus.', 'info');
+            return;
+          }
+          openConfirmModal(
+            'Hapus Semua Produk',
+            'Yakin ingin menghapus seluruh ' + state.products.length + ' produk pada akun ini?',
+            () => {
+              state.products = [];
+              saveUserProducts();
+              resetCalculator();
+              updateAllViews();
+              showToast('Seluruh produk pada akun ini telah dihapus.', 'success');
+            }
+          );
+        });
+
+        // Modal events
+        document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+          const fn = state.pendingConfirmAction;
+          closeConfirmModal();
+          if (typeof fn === 'function') fn();
+        });
+      }
+
+      /* =================================================================
+         INITIALIZATION
+         ================================================================= */
+      function init() {
+        bindEvents();
+        const session = safeGetJSON(STORAGE_SESSION_KEY, null);
+        if (session && session.userId) {
+          const users = safeGetJSON(STORAGE_USERS_KEY, []);
+          const found = users.find((u) => u.id === session.userId);
+          if (found) {
+            enterApp(found);
+            return;
+          }
+        }
+        setAuthTab('login');
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
