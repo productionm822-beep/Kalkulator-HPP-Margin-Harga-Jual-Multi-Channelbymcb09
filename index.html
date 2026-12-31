@@ -716,6 +716,7 @@
       let calcMode = 'margin'; // 'margin' | 'price'
       let products = [];
       let pendingDeleteId = null;
+      let pendingActionType = 'single'; // 'single' | 'all'
 
       // Helper: Safe number parser (prevents NaN)
       function toNum(val) {
@@ -1330,7 +1331,10 @@
           if (editBtn) {
             startEdit(editBtn.getAttribute('data-edit'));
           } else if (deleteBtn) {
+            pendingActionType = 'single';
             pendingDeleteId = deleteBtn.getAttribute('data-delete');
+            document.getElementById('confirmTitle').textContent = 'Konfirmasi Hapus';
+            document.getElementById('confirmMessage').textContent = 'Apakah Anda yakin ingin menghapus data produk ini secara permanen?';
             document.getElementById('confirmModal').classList.remove('hidden');
             document.getElementById('confirmModal').classList.add('flex');
           }
@@ -1339,6 +1343,31 @@
         // Confirm modal buttons
         document.getElementById('confirmCancelBtn').addEventListener('click', function () {
           pendingDeleteId = null;
+          pendingActionType = 'single';
+          document.getElementById('confirmModal').classList.add('hidden');
+          document.getElementById('confirmModal').classList.remove('flex');
+        });
+
+        document.getElementById('confirmOkBtn').addEventListener('click', function () {
+          if (pendingActionType === 'all') {
+            products = [];
+            saveProductsToStorage();
+            renderTable();
+            updateKPIs();
+            populatePromoSelect();
+            updatePromoSim();
+            showToast('Seluruh data produk telah dikosongkan.', 'info');
+          } else if (pendingDeleteId) {
+            products = products.filter(p => p.id !== pendingDeleteId);
+            saveProductsToStorage();
+            renderTable();
+            updateKPIs();
+            populatePromoSelect();
+            updatePromoSim();
+            showToast('Data produk berhasil dihapus.');
+          }
+          pendingDeleteId = null;
+          pendingActionType = 'single';
           document.getElementById('confirmModal').classList.add('hidden');
           document.getElementById('confirmModal').classList.remove('flex');
         });
@@ -1418,12 +1447,12 @@
             showToast('Data sudah kosong.', 'info');
             return;
           }
-          products = [];
-          saveProductsToStorage();
-          renderTable();
-          updateKPIs();
-          populatePromoSelect();
-          showToast('Seluruh data produk telah dikosongkan.', 'info');
+          pendingActionType = 'all';
+          pendingDeleteId = null;
+          document.getElementById('confirmTitle').textContent = 'Kosongkan Semua Data?';
+          document.getElementById('confirmMessage').textContent = 'Seluruh daftar produk yang tersimpan di browser ini akan dihapus permanen. Pastikan Anda sudah mengunduh backup JSON jika diperlukan.';
+          document.getElementById('confirmModal').classList.remove('hidden');
+          document.getElementById('confirmModal').classList.add('flex');
         });
 
         // Initialize session check
